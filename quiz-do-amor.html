@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz do Amor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- CSS PRINCIPAL DO SITE -->
+  <link rel="stylesheet" href="style.css">
+
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+
+  <style>
+    body { box-sizing: border-box; }
+    .font-romantic { font-family: 'Dancing Script', cursive; }
+    .font-body { font-family: 'Poppins', sans-serif; }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
+    }
+
+    @keyframes pulse-heart {
+      0%,100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    @keyframes sparkle {
+      0%,100% { opacity: .3; transform: scale(.8); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    .floating-heart { animation: float 3s ease-in-out infinite; }
+    .pulse-heart { animation: pulse-heart 1.5s ease-in-out infinite; }
+    .sparkle { animation: sparkle 2s ease-in-out infinite; }
+
+    .heart-bg {
+      position: fixed;
+      pointer-events: none;
+      opacity: 0.1;
+      font-size: 60px;
+    }
+
+    .option-btn { transition: all 0.3s ease; }
+    .option-btn:hover:not(:disabled) {
+      transform: translateX(10px);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    .correct { background: linear-gradient(135deg,#22c55e,#16a34a)!important; }
+    .incorrect { background: linear-gradient(135deg,#ef4444,#dc2626)!important; }
+    .progress-bar { transition: width 0.5s ease; }
+  </style>
+
+  <style>@view-transition { navigation: auto; }</style>
+</head>
+
+<body class="h-full font-body overflow-auto"
+  style="background: linear-gradient(135deg, #800020 0%, #5c0015 50%, #3d000e 100%);">
+
+<!-- MENU PADRÃO DO SITE -->
+<header>
+  <nav class="menu">
+    <a href="index.html">🏠 Início</a>
+    <a href="para-voce.html">💌 Para você</a>
+    <a href="amo-em-voce.html">❤️ Amo em você</a>
+    <a href="voce-gosta.html">✨ Coisas que Você gosta</a>
+    <a href="me-lembram.html">🧠 Me lembram você</a>
+    <a href="momentos.html">🎥 Momentos</a>
+    <a href="quiz-do-amor.html">🎮 Nosso Quiz</a>
+    <a href="jogo da memória.html" class="active">🎴 Jogo da Memória</a>
+  </nav>
+<div class="heart-bg floating-heart" style="top: 5%; left: 5%; animation-delay: 0s;">
+   💕
+  </div>
+  <div class="heart-bg floating-heart" style="top: 15%; right: 10%; animation-delay: 0.5s;">
+   💖
+  </div>
+  <div class="heart-bg floating-heart" style="top: 40%; left: 3%; animation-delay: 1s;">
+   💗
+  </div>
+  <div class="heart-bg floating-heart" style="top: 60%; right: 5%; animation-delay: 1.5s;">
+   💝
+  </div>
+  <div class="heart-bg floating-heart" style="bottom: 20%; left: 8%; animation-delay: 2s;">
+   💕
+  </div>
+  <div class="heart-bg floating-heart" style="bottom: 10%; right: 15%; animation-delay: 2.5s;">
+   💖
+  </div>
+  <div class="heart-bg sparkle" style="top: 25%; left: 20%; font-size: 30px;">
+   ✨
+  </div>
+  <div class="heart-bg sparkle" style="top: 70%; right: 20%; font-size: 30px; animation-delay: 1s;">
+   ✨
+  </div>
+  <div class="min-h-full w-full flex flex-col items-center justify-center p-4 relative"><!-- Start Screen -->
+   <div id="startScreen" class="text-center max-w-lg mx-auto">
+    <div class="mb-6"><span class="text-7xl pulse-heart inline-block">💑</span>
+    </div>
+    <h1 id="quizTitle" class="font-romantic text-5xl md:text-6xl text-pink-200 mb-4 drop-shadow-lg">Nosso Quiz</h1>
+    <p class="text-pink-100 text-lg mb-2">Teste seus conhecimentos sobre nossa história!</p>
+    <div class="flex justify-center gap-2 mb-8"><span class="text-2xl">💕</span> <span class="text-2xl">💖</span> <span class="text-2xl">💕</span>
+    </div><button onclick="startQuiz()" class="bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white font-semibold py-4 px-10 rounded-full text-xl shadow-lg transform hover:scale-105 transition-all duration-300"> 💝 Começar 💝 </button>
+   </div><!-- Quiz Screen -->
+   <div id="quizScreen" class="hidden w-full max-w-2xl mx-auto"><!-- Progress Bar -->
+    <div class="mb-6">
+     <div class="flex justify-between text-pink-200 text-sm mb-2"><span>Pergunta <span id="currentQ">1</span> de 10</span> <span>Acertos: <span id="score">0</span></span>
+     </div>
+     <div class="w-full bg-pink-900/50 rounded-full h-3 overflow-hidden">
+      <div id="progressBar" class="progress-bar bg-gradient-to-r from-pink-400 to-pink-500 h-full rounded-full" style="width: 10%"></div>
+     </div>
+    </div><!-- Question Card -->
+    <div class="bg-white/10 backdrop-blur-sm rounded-3xl p-6 md:p-8 border border-pink-300/20 shadow-2xl">
+     <div class="flex items-center gap-3 mb-6"><span class="text-3xl">💝</span>
+      <h2 id="questionText" class="text-xl md:text-2xl text-pink-100 font-medium leading-relaxed"></h2>
+     </div>
+     <div id="optionsContainer" class="space-y-3"><!-- Options will be inserted here -->
+     </div><!-- Next Button --> <button id="nextBtn" onclick="nextQuestion()" class="hidden mt-6 w-full bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white font-semibold py-3 px-6 rounded-full text-lg shadow-lg transform hover:scale-102 transition-all duration-300"> Próxima Pergunta → </button>
+    </div>
+   </div><!-- Result Screen -->
+   <div id="resultScreen" class="hidden text-center max-w-lg mx-auto">
+    <div class="bg-white/10 backdrop-blur-sm rounded-3xl p-8 border border-pink-300/20 shadow-2xl">
+     <div id="resultEmoji" class="text-7xl mb-4"></div>
+     <h2 class="font-romantic text-4xl text-pink-200 mb-4">Resultado</h2>
+     <p class="text-pink-100 text-lg mb-2">Você acertou</p>
+     <p class="text-5xl font-bold text-white mb-4"><span id="finalScore">0</span>/10</p>
+     <div id="resultMessage" class="text-pink-100 text-lg mb-8 leading-relaxed"></div><button onclick="restartQuiz()" class="bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white font-semibold py-3 px-8 rounded-full text-lg shadow-lg transform hover:scale-105 transition-all duration-300"> 🔄 Jogar Novamente </button>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      quiz_title: "Quiz do Amor"
+    };
+    
+    let config = { ...defaultConfig };
+    
+    const questions = [
+      {
+        question: "1. Quando e onde a gente se declarou um pro outro?",
+        options: [
+          "A) Dia 19 no América.",
+          "B) Dia 19 no Cinema assistindo meninas malvadas.",
+          "C) Dia 09 no aniversário do Armando.",
+          "D) Dia 01 de janeiro no ano novo."
+        ],
+        correct: 0
+      },
+      {
+        question: "2. Qual foi o primeiro lugar que a gente viajou juntos já namorando?",
+        options: [
+          "A) Airbnb no meu aniversário.",
+          "B) Viagem em família pro hotel cassino.",
+          "C) Viagem com a Priscilla pro aniversário do Heitor.",
+          "D) Viagem em família pro hotel em Atibaia."
+        ],
+        correct: 2
+      },
+      {
+        question: "3. Qual foi o lugar que a gente foi no nosso primeiro encontro?",
+        options: [
+          "A) Assistir Meninas Malvadas, e depois jantar no América.",
+          "B) Comer Besteira no Street BBQ.",
+          "C) Assistir Vidas Passadas no Cinesala, e depois jantar no Beco do Batman.",
+          "D) Jogar Uno no Buteco com a Galera."
+        ],
+        correct: 2
+      },
+      {
+        question: "4. Qual o tipo de comida que a gente mais gosta de comer?",
+        options: [
+          "A) Massa.",
+          "B) Besteira.",
+          "C) Sorvete.",
+          "D) Frutas."
+        ],
+        correct: 0
+      },
+      {
+        question: "5. O que fizemos na comemoração do nosso primeiro ano juntos?",
+        options: [
+          "A) Patinamos no Roller Jam, e depois fomos para a Bráz Elettrica.",
+          "B) Passamos o dia jogando aqui em casa e depois comemos pizza.",
+          "C) Enchemos a Cara no Bar da Mooca Para comemora a melhor coisa que a gente fez nas nossas vidas kkkkkkk.",
+          "D) Fomos para o Bario Bar jogar, e depois jantamos na churrascaria."
+        ],
+        correct: 0
+      },
+      {
+        question: "6. Quando foi a primeira vez que eu te dei carona?",
+        options: [
+          "A) No meu aniversário depois da gente ir no shopping.",
+          "B) No seu aniversário quando eu fui te buscar pra gente passar a tarde juntos.",
+          "C) Isso é mentira e eu nunca te dei carona porque eu não tenho carteira ainda.",
+          "D) Um dia antes de você me dar carona pela primeira vês."
+        ],
+        correct: 1
+      },
+      {
+        question: "7. Qual é o nosso Cookie favorito?",
+        options: [
+          "A) Do american cookies.",
+          "B) Do Dumbo.",
+          "C) Da Offener.",
+          "D) Do ooey cookie."
+        ],
+        correct: 1
+      },
+      {
+        question: "8. Qual era o lugar que a gente costumava ir depois da aula da faculdade?",
+        options: [
+          "A) Na pizzaria perto da sua casa.",
+          "B) Na Padaria aqui perto de casa.",
+          "C) No Burger King da Salim.",
+          "D) No bar da maria Antônia."
+        ],
+        correct: 2
+      },
+      {
+        question: "9. Qual é o nosso passatempo favorito?",
+        options: [
+          "A) Andar de Bicicleta.",
+          "B) Assistir filmes e séries.",
+          "C) Jogar Dobble.",
+          "D) Comer Cookies."
+        ],
+        correct: 3
+      },
+      {
+        question: "10. O que a Gente mais gosta de fazer quando saímos?",
+        options: [
+          "A) Aproveitar o tempo juntos e via de regra comer alguma coisa muito legal.",
+          "B) Jogar bola.",
+          "C) Só aproveitar o tempo juntos.",
+          "D) Tomar sorvete."
+        ],
+        correct: 0
+      }
+    ];
+    
+    let currentQuestion = 0;
+    let score = 0;
+    let answered = false;
+    
+    function startQuiz() {
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('quizScreen').classList.remove('hidden');
+      currentQuestion = 0;
+      score = 0;
+      answered = false;
+      showQuestion();
+    }
+    
+    function showQuestion() {
+      const q = questions[currentQuestion];
+      document.getElementById('questionText').textContent = q.question;
+      document.getElementById('currentQ').textContent = currentQuestion + 1;
+      document.getElementById('score').textContent = score;
+      document.getElementById('progressBar').style.width = ((currentQuestion + 1) * 10) + '%';
+      
+      const container = document.getElementById('optionsContainer');
+      container.innerHTML = '';
+      
+      q.options.forEach((option, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn w-full text-left p-4 rounded-xl bg-white/20 border-2 border-pink-300/30 text-pink-100 hover:bg-white/30 hover:border-pink-300/50 font-medium';
+        btn.textContent = option;
+        btn.onclick = () => selectAnswer(index);
+        container.appendChild(btn);
+      });
+      
+      document.getElementById('nextBtn').classList.add('hidden');
+      answered = false;
+    }
+    
+    function selectAnswer(index) {
+      if (answered) return;
+      answered = true;
+      
+      const q = questions[currentQuestion];
+      const buttons = document.querySelectorAll('.option-btn');
+      
+      buttons.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === q.correct) {
+          btn.classList.add('correct');
+        } else if (i === index && index !== q.correct) {
+          btn.classList.add('incorrect');
+        }
+      });
+      
+      if (index === q.correct) {
+        score++;
+        document.getElementById('score').textContent = score;
+      }
+      
+      if (currentQuestion < questions.length - 1) {
+        document.getElementById('nextBtn').classList.remove('hidden');
+        document.getElementById('nextBtn').textContent = 'Próxima Pergunta →';
+      } else {
+        document.getElementById('nextBtn').classList.remove('hidden');
+        document.getElementById('nextBtn').textContent = '💝 Ver Resultado 💝';
+      }
+    }
+    
+    function nextQuestion() {
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+    
+    function showResult() {
+      document.getElementById('quizScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.remove('hidden');
+      document.getElementById('finalScore').textContent = score;
+      
+      let message = '';
+      let emoji = '';
+      
+      if (score === 10) {
+        message = '🎉 Parabéns você é uma namorada incrível, você ganhou um dia de princesa e um vale cookie, e um vale sorvete! 👑🍪🍦';
+        emoji = '👑';
+      } else if (score >= 7) {
+        message = '🍦 Você pode escolher um sorvete de qualquer lugar para você tomar! 🍦';
+        emoji = '😍';
+      } else if (score === 5 || score === 6) {
+        message = '😅 Ble ble não foi tão bem assim né, mas você pode ganhar um chocolate da Brasil Cacau. 🍫';
+        emoji = '😅';
+      } else if (score >= 3) {
+        message = '😢 Nossa amor, que feio...';
+        emoji = '😢';
+      } else if (score === 1) {
+        message = '🤨 Credo Só uma 🤨!';
+        emoji = '🤨';
+      } else {
+        message = '💔 Ter um namorado é um privilégio...';
+        emoji = '💔';
+      }
+      
+      document.getElementById('resultMessage').textContent = message;
+      document.getElementById('resultEmoji').textContent = emoji;
+    }
+    
+    function restartQuiz() {
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('startScreen').classList.remove('hidden');
+    }
+    
+    async function onConfigChange(newConfig) {
+      const title = newConfig.quiz_title || defaultConfig.quiz_title;
+      document.getElementById('quizTitle').textContent = title;
+    }
+    
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      };
+    }
+    
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ["quiz_title", config.quiz_title || defaultConfig.quiz_title]
+      ]);
+    }
+    
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c0b49bf632b4eef',t:'MTc2ODg3NzY3NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

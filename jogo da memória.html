@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jogo da Memória Romântico</title>
+
+  <!-- CSS do site (menu) -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Tailwind do jogo -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
+
+  <style>
+    body { box-sizing: border-box; }
+    * { font-family: 'Playfair Display', serif; }
+    .title-font { font-family: 'Dancing Script', cursive; }
+
+    .card-container { perspective: 1000px; }
+    .card { transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+    .card.flipped { transform: rotateY(180deg); }
+    .card-face { backface-visibility: hidden; }
+    .card-back { transform: rotateY(180deg); }
+
+    .heart {
+      position: absolute;
+      opacity: 0.15;
+      animation: floatHeart linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes floatHeart {
+      0% { transform: translateY(100%) rotate(0deg) scale(0.5); opacity: 0; }
+      10% { opacity: 0.15; }
+      90% { opacity: 0.15; }
+      100% { transform: translateY(-100%) rotate(360deg) scale(1); opacity: 0; }
+    }
+
+    .sparkle {
+      position: absolute;
+      pointer-events: none;
+      animation: sparkleAnim 2s ease-in-out infinite;
+    }
+
+    @keyframes sparkleAnim {
+      0%, 100% { opacity: 0.2; transform: scale(0.8); }
+      50% { opacity: 0.6; transform: scale(1.2); }
+    }
+
+    .win-heart { animation: winPulse 0.5s ease-in-out infinite alternate; }
+    @keyframes winPulse { from { transform: scale(1); } to { transform: scale(1.1); } }
+
+    .matched {
+      box-shadow: 0 0 20px rgba(255,182,193,0.8), 0 0 40px rgba(255,105,180,0.4);
+    }
+
+    .card-image {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 0.75rem;
+      background-color: #fff;
+    }
+    /* ===== BACKGROUND ANIMADO (IGUAL AO QUIZ) ===== */
+
+.font-body { font-family: 'Poppins', sans-serif; }
+
+.heart-bg {
+  position: fixed;
+  pointer-events: none;
+  opacity: 0.12;
+  font-size: 60px;
+  z-index: 0;
+}
+
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+
+@keyframes pulse-heart {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+@keyframes sparkle {
+  0%,100% { opacity: .3; transform: scale(.8); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+.floating-heart {
+  animation: float 3s ease-in-out infinite;
+}
+
+.pulse-heart {
+  animation: pulse-heart 1.5s ease-in-out infinite;
+}
+
+.sparkle {
+  animation: sparkle 2s ease-in-out infinite;
+}
+
+  </style>
+</head>
+
+<body
+  style="background: linear-gradient(135deg, #800020 0%, #5c0015 50%, #3d000e 100%);">
+
+
+<!-- MENU (igual ao index.html) -->
+<header>
+  <nav class="menu">
+    <a href="index.html">🏠 Início</a>
+    <a href="para-voce.html">💌 Para você</a>
+    <a href="amo-em-voce.html">❤️ Amo em você</a>
+    <a href="voce-gosta.html">✨ Coisas que Você gosta</a>
+    <a href="me-lembram.html">🧠 Me lembram você</a>
+    <a href="momentos.html">🎥 Momentos</a>
+    <a href="quiz-do-amor.html">🎮 Nosso Quiz</a>
+    <a href="jogo da memória.html" class="active">🎴 Jogo da Memória</a>
+  </nav>
+</header>
+<div class="heart-bg floating-heart" style="top: 5%; left: 5%;">💕</div>
+<div class="heart-bg floating-heart" style="top: 15%; right: 10%; animation-delay:.5s">💖</div>
+<div class="heart-bg floating-heart" style="top: 40%; left: 3%; animation-delay:1s">💗</div>
+<div class="heart-bg floating-heart" style="top: 60%; right: 5%; animation-delay:1.5s">💝</div>
+<div class="heart-bg floating-heart" style="bottom: 20%; left: 8%; animation-delay:2s">💕</div>
+
+
+<div class="heart-bg sparkle" style="top: 25%; left: 20%;">✨</div>
+<div class="heart-bg sparkle" style="top: 70%; right: 20%; animation-delay:1s;">✨</div>
+
+<!-- START SCREEN -->
+<div id="start-screen"
+  class="fixed inset-0 z-20 flex items-center justify-center text-center">
+
+  <div class="bg-white/10 backdrop-blur-sm rounded-3xl p-8 border border-pink-300/20 shadow-2xl max-w-md mx-4">
+    
+    <div class="mb-6">
+      <span class="text-7xl pulse-heart inline-block">💑</span>
+    </div>
+
+    <h1 class="title-font text-5xl text-pink-200 mb-4 drop-shadow-lg">
+      Jogo da Memória
+    </h1>
+
+    <p class="text-pink-100 text-lg mb-6">
+      Encontre os pares do nosso amor 💕
+    </p>
+
+    <button id="start-btn"
+      class="bg-gradient-to-r from-pink-500 to-pink-600
+             hover:from-pink-600 hover:to-pink-700
+             text-white font-semibold py-4 px-10 rounded-full
+             text-xl shadow-lg transform hover:scale-105
+             transition-all duration-300">
+      💖 Começar 💖
+    </button>
+
+  </div>
+</div>
+
+<!-- CONTEÚDO ORIGINAL DO JOGO (INALTERADO) -->
+<div id="app-wrapper"
+  class="min-h-full w-full relative overflow-hidden bg-transparent hidden">
+
+
+  <div id="hearts-container" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
+  <div id="sparkles-container" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
+
+  <div class="relative z-10 flex flex-col items-center justify-center min-h-full p-4 sm:p-6">
+
+    <h1 id="game-title" class="title-font text-4xl sm:text-5xl md:text-6xl text-pink-200 mb-2 text-center drop-shadow-lg">
+      Jogo da Memória ❤️
+    </h1>
+
+    <div class="flex gap-6 mb-4 text-pink-100">
+      <div class="text-center">
+        <span class="text-sm opacity-80">Movimentos</span>
+        <p id="moves" class="text-2xl font-semibold">0</p>
+      </div>
+      <div class="text-center">
+        <span class="text-sm opacity-80">Pares</span>
+        <p id="pairs" class="text-2xl font-semibold">0/6</p>
+      </div>
+    </div>
+
+    <div id="game-board" class="grid gap-3 w-full max-w-md grid-cols-3 sm:grid-cols-4"></div>
+
+   <button id="restart-btn"
+  class="hidden mt-6 px-8 py-3 bg-pink-500 hover:bg-pink-400
+         text-white rounded-full font-semibold transition-all">
+  Jogar Novamente
+</button>
+
+  </div>
+</div>
+  <script>
+/* ===== CONTROLE DE INÍCIO ===== */
+document.getElementById('start-btn').onclick = () => {
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('app-wrapper').classList.remove('hidden');
+  initGame();
+};
+
+/* ===== CONFIG ===== */
+const fixedImages = [
+  'imagem_1.jpg',
+  'imagem_2.jpg',
+  'imagem_3.jpg',
+  'imagem_4.jpg',
+  'imagem_5.jpg',
+  'imagem_6.jpg'
+];
+
+let cards = [];
+let flippedCards = [];
+let matchedPairs = 0;
+let moves = 0;
+let isLocked = false;
+
+/* ===== EFEITOS ===== */
+function createFloatingHearts() {
+  const container = document.getElementById('hearts-container');
+  container.innerHTML = '';
+  for (let i = 0; i < 15; i++) {
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.innerHTML = '❤️';
+    heart.style.left = Math.random() * 100 + '%';
+    heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+    heart.style.animationDuration = (Math.random() * 10 + 15) + 's';
+    container.appendChild(heart);
+  }
+}
+
+function createSparkles() {
+  const container = document.getElementById('sparkles-container');
+  container.innerHTML = '';
+  for (let i = 0; i < 20; i++) {
+    const sparkle = document.createElement('div');
+    sparkle.className = 'sparkle';
+    sparkle.innerHTML = '✨';
+    sparkle.style.left = Math.random() * 100 + '%';
+    sparkle.style.top = Math.random() * 100 + '%';
+    container.appendChild(sparkle);
+  }
+}
+
+/* ===== JOGO ===== */
+function createCard(image) {
+  const card = document.createElement('div');
+  card.className = 'card-container aspect-square';
+
+  card.innerHTML = `
+    <div class="card w-full h-full cursor-pointer">
+      <div class="card-face absolute inset-0 rounded-xl bg-gradient-to-br from-pink-400 to-rose-500 flex items-center justify-center">
+        <span class="text-4xl">💝</span>
+      </div>
+      <div class="card-face card-back absolute inset-0 bg-white rounded-xl overflow-hidden">
+        <img src="${image}" class="card-image rounded-lg">
+      </div>
+    </div>
+  `;
+
+  card.addEventListener('click', () => flipCard(card));
+  return card;
+}
+
+function initGame() {
+  const board = document.getElementById('game-board');
+  board.innerHTML = '';
+
+  let pairs = [];
+  fixedImages.forEach((img, i) => {
+    pairs.push({ img, id: i });
+    pairs.push({ img, id: i });
+  });
+
+  pairs.sort(() => Math.random() - 0.5);
+
+  pairs.forEach(pair => {
+    const card = createCard(pair.img);
+    card.dataset.pairId = pair.id;
+    board.appendChild(card);
+  });
+
+  flippedCards = [];
+  matchedPairs = 0;
+  moves = 0;
+  isLocked = false;
+
+  document.getElementById('restart-btn').classList.add('hidden');
+  updateStats();
+}
+
+function flipCard(cardContainer) {
+  if (isLocked) return;
+
+  const card = cardContainer.querySelector('.card');
+  if (card.classList.contains('flipped')) return;
+
+  card.classList.add('flipped');
+  flippedCards.push(cardContainer);
+
+  if (flippedCards.length === 2) {
+    moves++;
+    updateStats();
+    checkMatch();
+  }
+}
+
+function checkMatch() {
+  isLocked = true;
+  const [a, b] = flippedCards;
+  const match = a.dataset.pairId === b.dataset.pairId;
+
+  if (match) {
+    a.querySelector('.card').classList.add('matched');
+    b.querySelector('.card').classList.add('matched');
+    matchedPairs++;
+
+    flippedCards = [];
+    isLocked = false;
+
+    if (matchedPairs === fixedImages.length) {
+      setTimeout(() => {
+        document.getElementById('restart-btn').classList.remove('hidden');
+      }, 500);
+    }
+  } else {
+    setTimeout(() => {
+      a.querySelector('.card').classList.remove('flipped');
+      b.querySelector('.card').classList.remove('flipped');
+      flippedCards = [];
+      isLocked = false;
+    }, 1000);
+  }
+}
+
+function updateStats() {
+  document.getElementById('moves').textContent = moves;
+  document.getElementById('pairs').textContent = `${matchedPairs}/6`;
+}
+
+/* ===== BOTÃO RESTART ===== */
+document.getElementById('restart-btn').onclick = initGame;
+
+/* ===== EFEITOS INICIAIS ===== */
+createFloatingHearts();
+createSparkles();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c10fdb7c1f513de',t:'MTc2ODkzNzQ3Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
